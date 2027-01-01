@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Standalone calculator independence tests</title>
+</head>
+<body>
+  <h1>Standalone calculator independence tests</h1>
+  <div id="ueOut"></div>
+  <div id="scenarioOut"></div>
+  <pre id="results"></pre>
+  <script src="../frontend/js/data.js"></script>
+  <script src="../frontend/js/core.js"></script>
+  <script src="../frontend/js/views.js"></script>
+  <script>
+    const failures = [];
+    let passed = 0;
+    const assert = (condition, message) => {
+      if (condition) passed += 1;
+      else failures.push(message);
+    };
+
+    assert(typeof BusinessContextTransfer === "undefined",
+      "the calculator page must not load AI-to-calculator transfer code");
+
+    const unit = unitEconomics({
+      price: "600", vc: "250", fixed: "2000", units: "20", cac: ""
+    });
+    assert(unit.ok && unit.cm === 350 && unit.rev === 12000 && unit.profit === 5000,
+      "Unit Economics should calculate independently from manual inputs");
+    assert(!unitEconomics({ price: "", vc: "", fixed: "", units: "" }).ok,
+      "Unit Economics should reject missing required inputs");
+    assert(unitEconomics({
+      price: "100", vc: "0", fixed: "0", units: "0", cac: ""
+    }).ok, "Unit Economics should preserve explicit zero values");
+    S.ue = {
+      price: "600", vc: "250", fixed: "2000", units: "20",
+      cac: "", unitsPerCustomer: "1"
+    };
+    paintUE();
+    assert(!document.querySelector("#ueOut").textContent.includes("CAC"),
+      "Unit Economics should not report CAC when none was supplied");
+    S.ue.cac = "30";
+    paintUE();
+    assert(document.querySelector("#ueOut").textContent.includes("CAC"),
+      "Unit Economics should report CAC when it was explicitly supplied");
+
+    const production = productionCostCalculator({
+      rawMaterial: "180", labour: "70", packaging: "0", units: "20"
+    });
+    assert(production.valid && production.costPerUnit === 12.5,
+      "Product Costing should calculate using manual cost inputs");
+    assert(!productionCostCalculator({ units: "" }).valid,
+      "Product Costing should reject missing cost and quantity inputs");
+    assert(productionCostCalculator({
+      rawMaterial: "0", units: "1"
+    }).valid, "Product Costing should preserve an explicit zero cost");
+
+    const selling = sellingPriceCalculator({
+      costPerUnit: "100", method: "markup", markup: "25"
+    });
+    assert(selling.valid && selling.sellingPrice === 125,
+      "Selling Price should calculate from manual inputs");
+    assert(!sellingPriceCalculator({
+      costPerUnit: "100", method: "markup", markup: ""
+    }).valid, "Selling Price should reject a missing markup");
+    const zeroMarkup = sellingPriceCalculator({
+      costPerUnit: "100", method: "markup", markup: "0"
+    });
+    assert(zeroMarkup.valid && zeroMarkup.sellingPrice === 100,
+      "Selling Price should preserve an explicit zero markup");
+
+    const pnl = profitLossCalculator({
+      unitsSold: "20", sellingPrice: "600", costPerUnit: "250", rent: "2000"
+    });
+    assert(pnl.valid && pnl.revenue === 12000 && pnl.operatingProfit === 5000,
+      "Profit and Loss should calculate independently from manual inputs");
+    assert(!profitLossCalculator({
+      unitsSold: "", sellingPrice: "", costPerUnit: ""
+    }).valid, "Profit and Loss should reject missing required inputs");
+    assert(profitLossCalculator({
+      unitsSold: "0", sellingPrice: "0", costPerUnit: "0"
+    }).valid, "Profit and Loss should preserve explicit zero values");
+
+    const breakEven = breakEvenCalculator({
+      fixedCosts: "2000", sellingPrice: "600", variableCost: "250"
+    });
+    assert(breakEven.valid && breakEven.breakEvenUnits === 6 &&
+      breakEven.breakEvenRevenue === 3600,
+      "Break-even should calculate from manual inputs");
+    assert(!breakEvenCalculator({
+      fixedCosts: "", sellingPrice: "", variableCost: ""
+    }).valid, "Break-even should reject missing required inputs");
+    assert(breakEvenCalculator({
+      fixedCosts: "0", sellingPrice: "100", variableCost: "0"
+    }).valid, "Break-even should preserve zero fixed and variable costs");
+
+    const cash = cashFlowCalculator({
+      openingCash: "0", salesReceipts: "0", rent: "0"
+    });
+    assert(cash.valid && cash.closingCash === 0,
+      "Cash Flow should preserve explicitly entered zero values");
+    assert(!cashFlowCalculator({ openingCash: "" }).valid,
+      "Cash Flow should reject missing required inputs");
+
+    assert(!startupBudgetCalculator({}).valid,
+      "Startup Budget should reject a fully blank form");
+    const startup = startupBudgetCalculator({ equipment: "0" });
+    assert(startup.valid && startup.totalProjected === 0,
+      "Startup Budget should preserve an explicit zero amount");
+
+    S.scenarios = Object.fromEntries(
+      ["conservative", "expected", "optimistic"].map(name => [
+        name, { units: "0", price: "0", costPerUnit: "0", fixedCosts: "0" }
+      ])
+    );
+    paintScenarios();
+    assert(S.calculatedResults.scenarios?.values?.valid === true &&
+      S.calculatedResults.scenarios.values.scenarios.length === 3,
+      "Scenario Analysis should calculate each manually entered scenario independently");
+    S.scenarios.expected.units = "";
+    paintScenarios();
+    assert(!S.calculatedResults.scenarios,
+      "Scenario Analysis should reject missing scenario inputs");
+
+    const output = document.getElementById("results");
+    output.textContent = failures.length
+      ? `${passed} assertions passed.\n${failures.join("\n")}`
+      : `${passed} assertions passed.`;
+  </script>
+</body>
+</html>

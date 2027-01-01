@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UdyamAI</title>
+<meta name="description" content="UdyamAI is a bilingual Hindi and English AI Co-Founder for Indian entrepreneurs. Validate ideas, build plans, calculate costs, understand markets and find government support.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hind:wght@400;500;600&family=Jura:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css?v=15">
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <a class="logo" href="#discover" aria-label="UdyamAI home">U</a>
+    <div class="nav" id="nav"></div>
+  </nav>
+  <div class="col">
+    <header class="top">
+      <form class="search" id="searchForm" role="search">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label class="sr" for="q">Search</label>
+        <input id="q" type="search" autocomplete="off">
+      </form>
+      <button class="pill" id="palBtn" type="button" aria-label="Quick actions">⚡<span class="kbd hide-m">⌘K</span></button>
+      <button class="pill" id="langBtn" type="button" aria-label="Language">हिं / EN</button>
+      <button class="pill" id="themeBtn" type="button" aria-label="Theme">◐</button>
+      <button class="pill account-pill" id="accountBtn" type="button" data-a="account" aria-label="Checking session" disabled>
+        <span aria-hidden="true">◉</span><span id="accountLabel" class="hide-m">Checking…</span>
+      </button>
+    </header>
+    <main id="view" tabindex="-1"></main>
+    <footer class="foot"><span id="syncNote"></span><span id="honesty"></span></footer>
+  </div>
+</div>
+<div id="layer"></div>
+<script src="js/data.js?v=6"></script>
+<script src="js/core.js?v=18"></script>
+<script src="js/ai.js?v=36"></script>
+<script src="js/scheme-briefs.js?v=1"></script>
+<script src="js/views.js?v=30"></script>
+<script src="js/main.js?v=31"></script>
+</body>
+</html>
